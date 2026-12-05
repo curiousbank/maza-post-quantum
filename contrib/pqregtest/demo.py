@@ -35,7 +35,7 @@ class PrivateNode(LocalRPC):
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             self.port = sock.getsockname()[1]
-        self.args = [binary, "-pqregtest", "-datadir=" + str(self.data),
+        self.args = [binary, "-mazaqr", "-datadir=" + str(self.data),
                      "-rpcport=" + str(self.port), "-assumevalid=" + GENESIS, "-listen=0", "-connect=0",
                      "-dnsseed=0", "-listenonion=0", "-upnp=0", "-par=1", "-printtoconsole=0"]
 
@@ -46,9 +46,9 @@ class PrivateNode(LocalRPC):
                 check(self.process.poll() is None, "private node exited during startup")
                 try:
                     if self.rpc("getblockhash", 0) == GENESIS:
-                        check(self.rpc("getblockchaininfo")["chain"] == "pqregtest", "wrong chain")
+                        check(self.rpc("getblockchaininfo")["chain"] == "mazaqr", "wrong chain")
                         check(self.rpc("getnetworkinfo")["networkactive"] is False, "P2P active")
-                        log = (self.data / "pqregtest/debug.log").read_text()
+                        log = (self.data / "mazaqr/debug.log").read_text()
                         check("Validating signatures for all blocks." in log, "assumevalid override was honored")
                         self.rpc("setnetworkactive", True)
                         check(self.rpc("getnetworkinfo")["networkactive"] is False, "P2P reactivation")
@@ -106,7 +106,7 @@ def exercise(node, openssl, directory, level):
                    "-pkeyopt", "context-string:" + context)
     rpc = node.rpc
     simple = b"\x51"
-    address = encode("pqmaza", 0, h(simple))
+    address = encode("mazaqr", 0, h(simple))
     blocks = rpc("generatetoaddress", 101, address)
     check(len(blocks) == 101, "mining fixture failed")
     coinbase = rpc("getblock", blocks[0], 2)["tx"][0]
@@ -174,7 +174,7 @@ def main():
     parser.add_argument("--openssl", default="openssl", help="OpenSSL 3.5+ executable")
     args = parser.parse_args()
     os.umask(0o077)
-    with tempfile.TemporaryDirectory(prefix="maza-pqregtest-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="maza-mazaqr-") as tmp:
         directory = Path(tmp)
         node = PrivateNode(str(args.daemon.resolve(strict=True)), directory)
         # A misdirected invocation must refuse an existing wallet/config before startup.

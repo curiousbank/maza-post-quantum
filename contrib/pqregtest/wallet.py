@@ -121,8 +121,8 @@ def main():
     pay = sub.add_parser("spend", help="send one entire output minus an explicit fee; prints signed hex unless --submit")
     for cmd in (new, receive, pay):
         cmd.add_argument("--key", required=True, type=Path)
-    pay.add_argument("--datadir", required=True, type=Path, help="parent of the local pqregtest directory")
-    pay.add_argument("--rpcport", type=int, default=28443)
+    pay.add_argument("--datadir", required=True, type=Path, help="parent of the local mazaqr directory")
+    pay.add_argument("--rpcport", type=int, default=29443)
     pay.add_argument("--txid", required=True, type=txid)
     pay.add_argument("--vout", type=int, required=True)
     pay.add_argument("--to", required=True)

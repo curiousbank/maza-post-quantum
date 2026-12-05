@@ -7,8 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "test/functional/test_framework"))
 from segwit_addr import CHARSET, bech32_polymod, bech32_hrp_expand, convertbits
 
-GENESIS = "6e5c0cd5e370314129f612184fb999b4a2a41e3e6f1c5e5aa3b9a404570cb099"
-CONTEXT = "MAZA/pqregtest/v1/" + GENESIS
+GENESIS = "1bd6ecee3e82ac0bad0ef2e8919dd0dafd6447e2441403f0e2acbc2f712e2af6"
+CONTEXT = "MAZA/mazaqr/v1/" + GENESIS
 COIN = 100_000_000
 u32 = struct.Struct("<I").pack
 u64 = struct.Struct("<Q").pack
@@ -64,7 +64,7 @@ def spki_prefix(level):
 
 
 def signature_context(level):
-    return CONTEXT if level == 65 else f"MAZA/pqregtest/v2/{level}/{GENESIS}"
+    return CONTEXT if level == 65 else f"MAZA/mazaqr/v2/{level}/{GENESIS}"
 
 
 def receiving_program(level, public_key):
@@ -75,16 +75,16 @@ def receiving_program(level, public_key):
 
 def address(program):
     data = [2] + convertbits(program, 8, 5)
-    checksum = bech32_polymod(bech32_hrp_expand("pqmaza") + data + [0]*6) ^ BECH32M
-    return "pqmaza1" + "".join(CHARSET[x] for x in data + [(checksum >> shift) & 31 for shift in range(25, -1, -5)])
+    checksum = bech32_polymod(bech32_hrp_expand("mazaqr") + data + [0]*6) ^ BECH32M
+    return "mazaqr1" + "".join(CHARSET[x] for x in data + [(checksum >> shift) & 31 for shift in range(25, -1, -5)])
 
 
 def destination(addr):
     if len(addr) > 90 or (addr != addr.lower() and addr != addr.upper()):
         raise ValueError("Invalid research address")
     prefix, sep, data = addr.lower().rpartition("1")
-    if not sep or prefix != "pqmaza" or len(data) < 7 or any(c not in CHARSET for c in data):
-        raise ValueError("Expected a pqmaza research address")
+    if not sep or prefix != "mazaqr" or len(data) < 7 or any(c not in CHARSET for c in data):
+        raise ValueError("Expected a mazaqr research address")
     words = [CHARSET.index(c) for c in data]
     if words[0] != 2 or bech32_polymod(bech32_hrp_expand(prefix) + words) != BECH32M:
         raise ValueError("Invalid research address checksum or witness version")

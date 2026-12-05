@@ -42,7 +42,7 @@ def check_vectors(exe, lab):
 def check_private_files(lab):
     data = lab / "file-check"
     data.mkdir()
-    chain = data / "pqregtest"
+    chain = data / "mazaqr"
     chain.mkdir()
     cookie = chain / ".cookie"
     cookie.write_bytes(b"__cookie__:" + b"0"*64)
@@ -103,7 +103,7 @@ def exercise(args, lab, origin):
     # Old checksums and unrecognized profiles must not produce payable addresses.
     from segwit_addr import encode
     program = destination(addresses[87])[2:]
-    for invalid in (encode("pqmaza", 2, program), address(bytes([65])+h(b"x")), address(bytes([99])+h(b"x"))):
+    for invalid in (encode("mazaqr", 2, program), address(bytes([65])+h(b"x")), address(bytes([99])+h(b"x"))):
         check(not origin.rpc("validateaddress", invalid)["isvalid"], "invalid receiving address accepted")
     for payer, recipient in ((44, 65), (65, 87), (87, 44)):
         block = origin.rpc("generatetoaddress", 101, addresses[payer])[0]
