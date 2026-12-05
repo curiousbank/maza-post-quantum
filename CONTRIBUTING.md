@@ -1,3 +1,11 @@
+# Maintaining the quantum reference
+
+Start from the upstream 0.16.4 tag. Keep each change necessary for the offline research chain, its wallet or reproducible builds. Keep transport experiments, application protocols and Rust development in the development fork.
+
+Review the entire staged diff, including generated files and vendored changes. Run both [native tests](doc/pqregtest.md#build-and-run) on the exact candidate. Compare the original network parameters and the upstream wallet, RPC, GUI, Tor and secp256k1 sources against 0.16.4. Have a second reviewer examine security-sensitive changes. Record the build, test scope and remaining limits before publishing.
+
+## Upstream contribution guide
+
 Contributing to MAZA Core
 ==================================
 

@@ -627,6 +627,7 @@ const fs::path &GetDataDir(bool fNetSpecific)
         }
     } else {
         path = GetDefaultDataDir();
+        if (gArgs.GetBoolArg("-pqregtest", false)) path += "-pqregtest";
     }
     if (fNetSpecific)
         path /= BaseParams().DataDir();
@@ -658,6 +659,13 @@ fs::path GetConfigFile(const std::string& confPath)
 
 void ArgsManager::ReadConfigFile(const std::string& confPath)
 {
+    if (GetBoolArg("-pqregtest", false)) {
+        const fs::path root = GetDataDir(false);
+        if (IsArgSet("-conf") || fs::exists(root / BITCOIN_CONF_FILENAME) ||
+            fs::exists(root / "blocks") || fs::exists(root / "chainstate") || fs::exists(root / "wallet.dat"))
+            throw std::runtime_error("Use a separate data directory without a maza.conf or wallet for -pqregtest");
+        return; // An offline experiment must never import an existing node's configuration.
+    }
     fs::ifstream streamConfig(GetConfigFile(confPath));
     if (!streamConfig.good())
         return; // No maza.conf file is OK
@@ -673,6 +681,8 @@ void ArgsManager::ReadConfigFile(const std::string& confPath)
             std::string strKey = std::string("-") + it->string_key;
             std::string strValue = it->value[0];
             InterpretNegativeSetting(strKey, strValue);
+            if (strKey == "-pqregtest")
+                throw std::runtime_error("Select -pqregtest explicitly on the command line");
             if (mapArgs.count(strKey) == 0)
                 mapArgs[strKey] = strValue;
             mapMultiArgs[strKey].push_back(strValue);

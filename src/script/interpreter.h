@@ -112,6 +112,7 @@ enum
     // Public keys in segregated witness scripts must be compressed
     //
     SCRIPT_VERIFY_WITNESS_PUBKEYTYPE = (1U << 15),
+    SCRIPT_VERIFY_PQREGTEST = (1U << 17),
 
     // Maza: Support SIGHASH_FORKID
     //
@@ -144,6 +145,9 @@ public:
         return false;
     }
 
+    virtual bool CheckPQSpend(int profile, const std::vector<unsigned char>& signature, const std::vector<unsigned char>& key,
+                              const CScript& scriptCode) const { return false; }
+
     virtual bool CheckLockTime(const CScriptNum& nLockTime) const
     {
          return false;
@@ -172,6 +176,8 @@ public:
     TransactionSignatureChecker(const CTransaction* txToIn, unsigned int nInIn, const CAmount& amountIn) : txTo(txToIn), nIn(nInIn), amount(amountIn), txdata(nullptr) {}
     TransactionSignatureChecker(const CTransaction* txToIn, unsigned int nInIn, const CAmount& amountIn, const PrecomputedTransactionData& txdataIn) : txTo(txToIn), nIn(nInIn), amount(amountIn), txdata(&txdataIn) {}
     bool CheckSig(const std::vector<unsigned char>& scriptSig, const std::vector<unsigned char>& vchPubKey, const CScript& scriptCode, SigVersion sigversion) const override;
+    bool CheckPQSpend(int profile, const std::vector<unsigned char>& signature, const std::vector<unsigned char>& key,
+                      const CScript& scriptCode) const override;
     bool CheckLockTime(const CScriptNum& nLockTime) const override;
     bool CheckSequence(const CScriptNum& nSequence) const override;
 };

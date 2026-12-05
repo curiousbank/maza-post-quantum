@@ -1,3 +1,27 @@
+# MAZA Core 0.16.4 · quantum wallet reference
+
+This Pinball Protocols experiment by Whalebone and **#HAPPYTIMEDEPT** adds an opt-in, offline research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The reference node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
+
+## Choose a signature profile
+
+Choose when creating a key. Its address commits to the required profile. Each new payment can go to an address at any of the three levels. Choosing a new level creates a new key and address. The passphrase encrypting the key file is a separate setting.
+
+| Wallet choice | NIST target category | Public key | Signature | Bytes carried per input¹ |
+| --- | ---: | ---: | ---: | ---: |
+| ML-DSA-44 · compact | 2 | 1,312 | 2,420 | 3,732 |
+| **ML-DSA-65 · balanced (default)** | **3** | **1,952** | **3,309** | **5,261** |
+| ML-DSA-87 · highest ML-DSA category | 5 | 2,592 | 4,627 | 7,219 |
+
+¹ Raw witness key plus signature, before encoding overhead. A transaction with several inputs pays this cost for each. ML-DSA-87 costs about 37% more bytes per input than 65. The category describes the signature primitive. Key commitments and transaction digests in this experiment are 256-bit hashes. [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [Encoding sizes](https://www.rfc-editor.org/rfc/rfc9881.html#appendix-B)
+
+## Run it locally
+
+[Build the headless node, create a key and send an offline payment](doc/pqregtest.md). The C++ node uses the vendored mldsa-native verifier. The Python wallet signs with OpenSSL 3.5 or later. Each public test vector includes the address, digest, signature and transaction identifiers. [Public vectors](contrib/pqregtest/vectors.json)
+
+The earlier combined lab with Tor v3, messages and inscriptions remains available as [pq-lab-v0.2.0](https://github.com/curiousbank/maza-post-quantum/releases/tag/pq-lab-v0.2.0). Development of those features and the Rust port belongs in the separate development fork. This reference targets reproducible comparison with 0.16.4.
+
+## Upstream project notes
+
 We are reorganizing this code so that it:
 1) is directly forked from it's bitcoin source
 2) produces proper gitian-builds

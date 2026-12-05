@@ -14,6 +14,7 @@
 #include <base58.h> // Maza: Needed for DecodeDestination()
 
 #include <assert.h>
+#include <climits>
 
 #include <chainparamsseeds.h>
 
@@ -417,6 +418,51 @@ public:
     }
 };
 
+/** Private research chain. Start with fully populated MAZA parameters. */
+class CPQRegTestParams final : public CMainParams {
+public:
+    CPQRegTestParams() {
+        strNetworkID = CBaseChainParams::PQREGTEST;
+        consensus.pqRegtest = true;
+        consensus.nMinimumChainWork.SetNull();
+        consensus.defaultAssumeValid.SetNull();
+        consensus.BIP16Height = 0;
+        consensus.BIP34Height = consensus.BIP65Height = consensus.BIP66Height = 1;
+        consensus.BIP34Hash.SetNull();
+        for (auto which : {Consensus::DEPLOYMENT_SEGWIT, Consensus::DEPLOYMENT_CSV}) {
+            consensus.vDeployments[which].nStartTime = Consensus::BIP9Deployment::ALWAYS_ACTIVE;
+            consensus.vDeployments[which].nTimeout = Consensus::BIP9Deployment::NO_TIMEOUT;
+        }
+        consensus.powForkTime = UINT32_MAX;
+        consensus.nPowDGWHeight = INT_MAX;
+        consensus.fPowNoRetargeting = true;
+        consensus.fPowAllowMinDifficultyBlocks = true;
+        consensus.powLimitSHA = uint256S("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
+        for (auto& limit : consensus.powTypeLimits) limit = consensus.powLimitSHA;
+        consensus.powLimit = consensus.powLimitSHA;
+        consensus.startingDifficulty = consensus.powLimitSHA;
+        genesis = CreateGenesisBlock(1740000000, 1, 0x207fffff, 1, 5000 * COIN);
+        consensus.hashGenesisBlock = genesis.GetHash();
+        assert(consensus.hashGenesisBlock == uint256S("6e5c0cd5e370314129f612184fb999b4a2a41e3e6f1c5e5aa3b9a404570cb099"));
+        checkpointData.mapCheckpoints = {{0, consensus.hashGenesisBlock}};
+        chainTxData = {0, 0, 0};
+        pchMessageStart[0] = 0xc5; pchMessageStart[1] = 0x4d;
+        pchMessageStart[2] = 0x51; pchMessageStart[3] = 0x72;
+        nDefaultPort = 28444;
+        vSeeds.clear();
+        vFixedSeeds.clear();
+        fMineBlocksOnDemand = true;
+        fRequireStandard = false;
+        fDefaultConsistencyChecks = true;
+        bech32_hrp = "pqmaza";
+        base58Prefixes[PUBKEY_ADDRESS] = {111};
+        base58Prefixes[SCRIPT_ADDRESS] = {196};
+        base58Prefixes[SECRET_KEY] = {239};
+        base58Prefixes[EXT_PUBLIC_KEY] = {0x04,0x35,0x87,0xcf};
+        base58Prefixes[EXT_SECRET_KEY] = {0x04,0x35,0x83,0x94};
+    }
+};
+
 static std::unique_ptr<CChainParams> globalChainParams;
 
 const CChainParams &Params() {
@@ -430,6 +476,8 @@ std::unique_ptr<CChainParams> CreateChainParams(const std::string& chain)
         return std::unique_ptr<CChainParams>(new CMainParams());
     else if (chain == CBaseChainParams::TESTNET)
         return std::unique_ptr<CChainParams>(new CTestNetParams());
+    else if (chain == CBaseChainParams::PQREGTEST)
+        return std::unique_ptr<CChainParams>(new CPQRegTestParams());
     else if (chain == CBaseChainParams::REGTEST)
         return std::unique_ptr<CChainParams>(new CRegTestParams());
     throw std::runtime_error(strprintf("%s: Unknown chain %s.", __func__, chain));

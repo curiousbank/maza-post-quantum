@@ -2176,6 +2176,7 @@ void CConnman::SetNetworkActive(bool active)
 {
     LogPrint(BCLog::NET, "SetNetworkActive: %s\n", active);
 
+    if (active && Params().GetConsensus().pqRegtest) return;
     if (fNetworkActive == active) {
         return;
     }
@@ -2195,7 +2196,7 @@ void CConnman::SetNetworkActive(bool active)
 
 CConnman::CConnman(uint64_t nSeed0In, uint64_t nSeed1In) : nSeed0(nSeed0In), nSeed1(nSeed1In)
 {
-    fNetworkActive = true;
+    fNetworkActive = !Params().GetConsensus().pqRegtest;
     setBannedIsDirty = false;
     fAddressesInitialized = false;
     nLastNodeId = 0;

@@ -68,7 +68,12 @@ COVERAGE_INFO = baseline.info \
   test_bitcoin_coverage.info test_bitcoin.info
 
 dist-hook:
-	-$(GIT) archive --format=tar HEAD -- src/clientversion.cpp | $(AMTAR) -C $(top_distdir) -xf -
+	@if test -e "$(top_srcdir)/.git"; then \
+	  $(GIT) -C "$(top_srcdir)" archive --format=tar HEAD -- src/clientversion.cpp | $(AMTAR) -C "$(top_distdir)" -xf -; \
+	fi
+	@$(RM) "$(top_distdir)/test/functional/test_runner.py"
+	@$(INSTALL_DATA) "$(top_srcdir)/test/functional/test_runner.py" "$(top_distdir)/test/functional/test_runner.py"
+	@chmod +x "$(top_distdir)/test/functional/test_runner.py"
 
 $(BITCOIN_WIN_INSTALLER): all-recursive
 	$(MKDIR_P) $(top_builddir)/release
@@ -216,7 +221,9 @@ endif
 
 dist_noinst_SCRIPTS = autogen.sh
 
-EXTRA_DIST = $(DIST_SHARE) test/functional/test_runner.py test/functional $(DIST_CONTRIB) $(DIST_DOCS) $(WINDOWS_PACKAGING) $(OSX_PACKAGING) $(BIN_CHECKS)
+EXTRA_DIST = doc/pqregtest.md contrib/pqregtest/demo.py contrib/pqregtest/wallet.py \
+  contrib/pqregtest/protocol.py contrib/pqregtest/rpc.py contrib/pqregtest/test_wallet.py \
+  contrib/pqregtest/vectors.json $(DIST_SHARE) test/functional/test_runner.py test/functional $(DIST_CONTRIB) $(DIST_DOCS) $(WINDOWS_PACKAGING) $(OSX_PACKAGING) $(BIN_CHECKS)
 
 EXTRA_DIST += \
     test/util/bitcoin-util-test.py \
