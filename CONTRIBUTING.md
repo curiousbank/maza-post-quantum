@@ -1,3 +1,13 @@
+# Contributing to the Pinball Protocols research fork
+
+Before pushing code, read the entire staged diff as a maintainer. Check that each changed file serves the feature, names describe what the code does, and an existing implementation cannot do the same job more simply. Remove abandoned paths and generated editor or build files. Explain decisions that affect the wire format, compatibility or recovery.
+
+Run the affected public commands from a clean build. Changes to signing, addresses or records should pass the native spending demo, the wallet and recovery tests, and the published interoperability vectors. For transport changes, verify a payment and its record from a second node across an actual Tor v3 circuit. For a source release, check that the packaged files match the reviewed revision. The [research guide](doc/pqregtest.md) gives the commands.
+
+For a security-sensitive change, have a separate reviewer inspect the exact candidate before publication. Record the revision, what was tested and any limits in the release notes so another developer can reproduce the result.
+
+## Upstream contribution guide
+
 Contributing to MAZA Core
 ==================================
 
