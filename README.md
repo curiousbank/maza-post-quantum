@@ -1,3 +1,13 @@
+# MAZA post-quantum research fork
+
+This community fork of [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/releases/tag/0.16.4) adds a private research chain called `pqregtest`. On that chain, a node verifies an ML-DSA-65 signature before it accepts a spend of the new output type. The signing demo uses OpenSSL; the node independently verifies signatures with the vendored portable mldsa-native implementation.
+
+**Use disposable test coins only.** Public MAZA still uses its existing consensus rules. The experimental output type offers no PQ protection on public MAZA or on older nodes. Existing MAZA balances, addresses and tokenized assets have not migrated. This repository is an independent experiment, not an official wallet release.
+
+[Build and run the private spending demo](doc/pqregtest.md) · [Protocol and migration limits](doc/pqregtest.md#before-a-public-network-could-adopt-this)
+
+## Upstream project notes
+
 We are reorganizing this code so that it:
 1) is directly forked from it's bitcoin source
 2) produces proper gitian-builds

@@ -710,6 +710,9 @@ void CheckBinMinotaur(int threadID, std::vector<CBeeRange> bin, std::string dete
 
 // Maza: Hive: Attempt to mint the next block
 bool BusyBees(const Consensus::Params& consensusParams, int height) {
+#ifndef ENABLE_WALLET
+    return false; // Hive minting requires a local wallet.
+#else
     bool verbose = LogAcceptCategory(BCLog::HIVE);
 
     CBlockIndex* pindexPrev = chainActive.Tip();
@@ -995,4 +998,5 @@ bool BusyBees(const Consensus::Params& consensusParams, int height) {
 
     LogPrintf("BusyBees: ** Block mined\n");
     return true;
+#endif
 }

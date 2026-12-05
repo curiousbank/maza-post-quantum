@@ -745,6 +745,13 @@ bool AppInitServers()
 // Parameter interaction based on rules
 void InitParameterInteraction()
 {
+    if (Params().GetConsensus().pqRegtest) {
+        for (const char* opt : {"-listen", "-discover", "-dnsseed", "-listenonion", "-upnp", "-dns"})
+            gArgs.ForceSetArg(opt, "0");
+        gArgs.ForceSetArg("-connect", "0");
+        gArgs.ForceSetArg("-assumevalid", "0");
+        gArgs.ForceSetArg("-disablewallet", "1");
+    }
     // when specifying an explicit binding address, you want to listen on it
     // even when -connect or -proxy is specified
     if (gArgs.IsArgSet("-bind")) {
@@ -918,6 +925,11 @@ bool AppInitParameterInteraction()
     if (gArgs.GetArg("-prune", 0)) {
         if (gArgs.GetBoolArg("-txindex", DEFAULT_TXINDEX))
             return InitError(_("Prune mode is incompatible with -txindex."));
+    }
+
+    if (chainparams.GetConsensus().pqRegtest) {
+        for (const char* opt : {"-addnode", "-seednode", "-externalip", "-proxy", "-onion", "-rpcallowip", "-rpcbind"})
+            if (gArgs.IsArgSet(opt)) return InitError(strprintf("%s is disabled on the offline PQ research chain", opt));
     }
 
     // -bind and -whitebind can't be set when not listening
@@ -1133,7 +1145,7 @@ bool AppInitParameterInteraction()
 
     if (gArgs.IsArgSet("-vbparams")) {
         // Allow overriding version bits parameters for testing
-        if (!chainparams.MineBlocksOnDemand()) {
+        if (!chainparams.MineBlocksOnDemand() || chainparams.GetConsensus().pqRegtest) {
             return InitError("Version bits parameters may only be overridden on regtest.");
         }
         for (const std::string& strDeployment : gArgs.GetArgs("-vbparams")) {
@@ -1668,7 +1680,7 @@ bool AppInitMain()
         while (!fHaveGenesis && !ShutdownRequested()) {
             condvar_GenesisWait.wait_for(lock, std::chrono::milliseconds(500));
         }
-        uiInterface.NotifyBlockTip.disconnect(BlockNotifyGenesisWait);
+        uiInterface.NotifyBlockTip.disconnect(&BlockNotifyGenesisWait);
     }
 
     if (ShutdownRequested()) {

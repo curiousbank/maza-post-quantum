@@ -14,10 +14,13 @@ const std::string CBaseChainParams::MAIN = "main";
 const std::string CBaseChainParams::TESTNET = "test";
 const std::string CBaseChainParams::REGTEST = "regtest";
 
+const std::string CBaseChainParams::PQREGTEST = "pqregtest";
+
 void AppendParamsHelpMessages(std::string& strUsage, bool debugHelp)
 {
     strUsage += HelpMessageGroup(_("Chain selection options:"));
     strUsage += HelpMessageOpt("-testnet", _("Use the test chain"));
+    strUsage += HelpMessageOpt("-pqregtest", _("Use the isolated ML-DSA-65 research chain."));
     if (debugHelp) {
         strUsage += HelpMessageOpt("-regtest", "Enter regression test mode, which uses a special chain in which blocks can be solved instantly. "
                                    "This is intended for regression testing tools and app development.");
@@ -55,10 +58,10 @@ public:
 class CBaseRegTestParams : public CBaseChainParams
 {
 public:
-    CBaseRegTestParams()
+    explicit CBaseRegTestParams(bool pq = false)
     {
-        nRPCPort = 19443;
-        strDataDir = "regtest";
+        nRPCPort = pq ? 28443 : 19443;
+        strDataDir = pq ? "pqregtest" : "regtest";
     }
 };
 
@@ -76,6 +79,8 @@ std::unique_ptr<CBaseChainParams> CreateBaseChainParams(const std::string& chain
         return std::unique_ptr<CBaseChainParams>(new CBaseMainParams());
     else if (chain == CBaseChainParams::TESTNET)
         return std::unique_ptr<CBaseChainParams>(new CBaseTestNetParams());
+    else if (chain == CBaseChainParams::PQREGTEST)
+        return std::unique_ptr<CBaseChainParams>(new CBaseRegTestParams(true));
     else if (chain == CBaseChainParams::REGTEST)
         return std::unique_ptr<CBaseChainParams>(new CBaseRegTestParams());
     else
@@ -92,6 +97,10 @@ std::string ChainNameFromCommandLine()
     bool fRegTest = gArgs.GetBoolArg("-regtest", false);
     bool fTestNet = gArgs.GetBoolArg("-testnet", false);
 
+    if (gArgs.GetBoolArg("-pqregtest", false)) {
+        if (fTestNet || fRegTest) throw std::runtime_error("-pqregtest requires a separate network");
+        return CBaseChainParams::PQREGTEST;
+    }
     if (fTestNet && fRegTest)
         throw std::runtime_error("Invalid combination of -regtest and -testnet.");
     if (fRegTest)

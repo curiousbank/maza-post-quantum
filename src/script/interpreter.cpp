@@ -4,6 +4,7 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <script/interpreter.h>
+#include <crypto/pqregtest.h>
 
 #include <crypto/ripemd160.h>
 #include <crypto/sha1.h>
@@ -1275,6 +1276,14 @@ bool TransactionSignatureChecker::VerifySignature(const std::vector<unsigned cha
     return pubkey.Verify(sighash, vchSig);
 }
 
+bool TransactionSignatureChecker::CheckPQSpend(const valtype& signature, const valtype& key,
+                                              const CScript& scriptCode) const
+{
+    if (signature.size() != MAZA_PQ_SIG_BYTES || key.size() != MAZA_PQ_KEY_BYTES) return false;
+    const uint256 digest = SignatureHash(scriptCode, *txTo, nIn, SIGHASH_ALL, amount, SIGVERSION_WITNESS_V0, txdata);
+    return maza_pqregtest_verify(key.data(), signature.data(), digest.begin()) == 0;
+}
+
 bool TransactionSignatureChecker::CheckSig(const std::vector<unsigned char>& vchSigIn, const std::vector<unsigned char>& vchPubKey, const CScript& scriptCode, SigVersion sigversion) const
 {
     CPubKey pubkey(vchPubKey);
@@ -1406,6 +1415,19 @@ static bool VerifyWitnessProgram(const CScriptWitness& witness, int witversion, 
         } else {
             return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_WRONG_LENGTH);
         }
+    } else if (witversion == MAZA_PQ_WITNESS_VERSION && (flags & SCRIPT_VERIFY_PQREGTEST)) {
+        if (program.size() != 32 || witness.stack.size() != 2)
+            return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_MISMATCH);
+        const auto& signature = witness.stack[0];
+        const auto& key = witness.stack[1];
+        if (signature.size() != MAZA_PQ_SIG_BYTES || key.size() != MAZA_PQ_KEY_BYTES)
+            return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_MISMATCH);
+        uint256 commitment;
+        CSHA256().Write(key.data(), key.size()).Finalize(commitment.begin());
+        if (!std::equal(program.begin(), program.end(), commitment.begin()) ||
+            !checker.CheckPQSpend(signature, key, CScript() << OP_2 << program))
+            return set_error(serror, SCRIPT_ERR_EVAL_FALSE);
+        return set_success(serror);
     } else if (flags & SCRIPT_VERIFY_DISCOURAGE_UPGRADABLE_WITNESS_PROGRAM) {
         return set_error(serror, SCRIPT_ERR_DISCOURAGE_UPGRADABLE_WITNESS_PROGRAM);
     } else {
@@ -1508,6 +1530,8 @@ bool VerifyScript(const CScript& scriptSig, const CScript& scriptPubKey, const C
         // P2SH witness program
         if (flags & SCRIPT_VERIFY_WITNESS) {
             if (pubKey2.IsWitnessProgram(witnessversion, witnessprogram)) {
+                if ((flags & SCRIPT_VERIFY_PQREGTEST) && witnessversion == MAZA_PQ_WITNESS_VERSION)
+                    return set_error(serror, SCRIPT_ERR_WITNESS_PROGRAM_MISMATCH);
                 hadWitness = true;
                 if (scriptSig != CScript() << std::vector<unsigned char>(pubKey2.begin(), pubKey2.end())) {
                     // The scriptSig must be _exactly_ a single push of the redeemScript. Otherwise we
@@ -1552,6 +1576,8 @@ bool VerifyScript(const CScript& scriptSig, const CScript& scriptPubKey, const C
 
 size_t static WitnessSigOps(int witversion, const std::vector<unsigned char>& witprogram, const CScriptWitness& witness, int flags)
 {
+    if (witversion == MAZA_PQ_WITNESS_VERSION && (flags & SCRIPT_VERIFY_PQREGTEST))
+        return MAZA_PQ_SIGOP_COST;
     if (witversion == 0) {
         if (witprogram.size() == 20)
             return 1;
