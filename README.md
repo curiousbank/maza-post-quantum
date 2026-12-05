@@ -1,10 +1,26 @@
-# MAZA post-quantum research fork
+# MAZA quantum-resistant wallet lab
 
-This community fork of [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/releases/tag/0.16.4) adds a private research chain called `pqregtest`. On that chain, a node verifies an ML-DSA-65 signature before it accepts a spend of the new output type. The signing demo uses OpenSSL; the node independently verifies signatures with the vendored portable mldsa-native implementation.
+A **Pinball Protocols** experiment by **Whalebone and #HAPPYTIMEDEPT**. This repository is part of our work on cryptography and AI infrastructure. The question here is specific: can two independent implementations agree on who may spend a MAZA output when its owner chooses a post-quantum signature profile?
 
-**Use disposable test coins only.** Public MAZA still uses its existing consensus rules. The experimental output type offers no PQ protection on public MAZA or on older nodes. Existing MAZA balances, addresses and tokenized assets have not migrated. This repository is an independent experiment, not an official wallet release.
+The terminal wallet creates receiving addresses, backs keys with encrypted PKCS#8 files, and signs payments. Payments can carry public messages or small inline file inscriptions. Run a single node offline, or connect consenting testers through Tor v3 onion services. **Use disposable coins on the research chain.** Public MAZA still uses its existing consensus rules.
 
-[Build and run the private spending demo](doc/pqregtest.md) · [Protocol and migration limits](doc/pqregtest.md#before-a-public-network-could-adopt-this)
+## Choose a signature profile
+
+Choose when creating a key. Its address commits to the required profile. Each new payment can go to an address at any of the three levels. Choosing a new level creates a new key and address. The passphrase encrypting the key file is a separate setting.
+
+| Wallet choice | NIST target category | Public key | Signature | Bytes carried per input¹ |
+| --- | ---: | ---: | ---: | ---: |
+| ML-DSA-44 · compact | 2 | 1,312 | 2,420 | 3,732 |
+| **ML-DSA-65 · balanced (default)** | **3** | **1,952** | **3,309** | **5,261** |
+| ML-DSA-87 · highest ML-DSA category | 5 | 2,592 | 4,627 | 7,219 |
+
+¹ Raw witness key plus signature, before encoding overhead. A transaction with several inputs pays this cost for each. ML-DSA-87 costs about 37% more bytes per input than 65. The category describes the signature primitive. Key commitments and transaction digests in this experiment are 256-bit hashes. Tor v3 uses a separate Ed25519 service identity. [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) · [Encoding sizes in RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html#appendix-B)
+
+## Try it
+
+[Build the node and run the wallet](doc/pqregtest.md#build-and-run) · [Send and read an inscription](doc/pqregtest.md#messages-and-inscriptions) · [Connect two nodes over Tor](doc/pqregtest.md#tor-v3-peering)
+
+The C++ node verifies with the vendored, portable mldsa-native library. The Python wallet signs through OpenSSL 3.5 or later. The public fixtures give a future Rust implementation a byte-for-byte compatibility target for addresses, key commitments, signatures, transaction IDs and record payloads. The node remains derived from [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). [Protocol and Rust porting notes](doc/pqregtest.md#consensus-and-portability) · [Public test vectors](contrib/pqregtest/vectors.json)
 
 ## Upstream project notes
 

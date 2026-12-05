@@ -221,7 +221,9 @@ endif
 
 dist_noinst_SCRIPTS = autogen.sh
 
-EXTRA_DIST = doc/pqregtest.md contrib/pqregtest/demo.py $(DIST_SHARE) test/functional/test_runner.py test/functional $(DIST_CONTRIB) $(DIST_DOCS) $(WINDOWS_PACKAGING) $(OSX_PACKAGING) $(BIN_CHECKS)
+EXTRA_DIST = doc/pqregtest.md contrib/pqregtest/demo.py contrib/pqregtest/wallet.py \
+  contrib/pqregtest/protocol.py contrib/pqregtest/rpc.py contrib/pqregtest/test_wallet.py \
+  contrib/pqregtest/vectors.json $(DIST_SHARE) test/functional/test_runner.py test/functional $(DIST_CONTRIB) $(DIST_DOCS) $(WINDOWS_PACKAGING) $(OSX_PACKAGING) $(BIN_CHECKS)
 
 EXTRA_DIST += \
     test/util/bitcoin-util-test.py \

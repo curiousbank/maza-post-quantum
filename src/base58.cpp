@@ -5,6 +5,7 @@
 #include <base58.h>
 
 #include <bech32.h>
+#include <crypto/pqregtest.h>
 #include <hash.h>
 #include <script/script.h>
 #include <uint256.h>
@@ -256,9 +257,12 @@ public:
         if (id.version < 1 || id.version > 16 || id.length < 2 || id.length > 40) {
             return {};
         }
+        const bool research = m_params.GetConsensus().pqRegtest;
+        if (research && (id.version != MAZA_PQ_WITNESS_VERSION || !maza_pqregtest_profile(id.program, id.length)))
+            return {};
         std::vector<unsigned char> data = {(unsigned char)id.version};
         ConvertBits<8, 5, true>(data, id.program, id.program + id.length);
-        return bech32::Encode(m_params.Bech32HRP(), data);
+        return bech32::Encode(m_params.Bech32HRP(), data, research);
     }
 
     std::string operator()(const CNoDestination& no) const { return {}; }
@@ -294,7 +298,7 @@ CTxDestination DecodeDestination(const std::string& str, const CChainParams& par
         //}
     }
     data.clear();
-    auto bech = bech32::Decode(str);
+    auto bech = bech32::Decode(str, params.GetConsensus().pqRegtest);
     if (bech.second.size() > 0 && bech.first == params.Bech32HRP()) {
         // Bech32 decoding
         int version = bech.second[0]; // The first 5 bit symbol is the witness version (0-16)
@@ -320,6 +324,9 @@ CTxDestination DecodeDestination(const std::string& str, const CChainParams& par
             if (version > 16 || data.size() < 2 || data.size() > 40) {
                 return CNoDestination();
             }
+            if (params.GetConsensus().pqRegtest &&
+                (version != MAZA_PQ_WITNESS_VERSION || !maza_pqregtest_profile(data.data(), data.size())))
+                return CNoDestination();
             WitnessUnknown unk;
             unk.version = version;
             std::copy(data.begin(), data.end(), unk.program);

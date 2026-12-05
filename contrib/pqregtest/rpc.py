@@ -1,0 +1,76 @@
+"""Cookie-authenticated RPC to an explicitly selected node on IPv4 loopback."""
+import base64
+from decimal import Decimal
+import http.client
+import json
+import os
+import re
+import stat
+
+from protocol import GENESIS
+
+
+class RpcError(Exception):
+    pass
+
+
+def private_bytes(path, limit, *, dir_fd=None):
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(path, flags, dir_fd=dir_fd), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError("Expected an owner-only regular file")
+        data = stream.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("Private file exceeds its size limit")
+        return data
+
+
+def open_directory(path, *, dir_fd=None):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=dir_fd)
+    info = os.fstat(fd)
+    if info.st_uid != os.getuid() or info.st_mode & 0o022:
+        os.close(fd)
+        raise ValueError("Expected an owned directory without group or other write access")
+    return fd
+
+
+def research_cookie(datadir):
+    base = open_directory(datadir)
+    try:
+        chain = open_directory("pqregtest", dir_fd=base)
+        try:
+            cookie = private_bytes(".cookie", 75, dir_fd=chain)
+        finally:
+            os.close(chain)
+    finally:
+        os.close(base)
+    if not re.fullmatch(rb"__cookie__:[0-9a-f]{64}", cookie):
+        raise ValueError("Invalid research RPC cookie")
+    return cookie
+
+
+class LocalRPC:
+    def __init__(self, data, port):
+        self.data = data
+        self.port = port
+
+    def verify_chain(self):
+        if self.rpc("getblockhash", 0) != GENESIS or self.rpc("getblockchaininfo")["chain"] != "pqregtest":
+            raise ValueError("Expected the MAZA PQ research chain")
+
+    def rpc(self, method, *params):
+        auth = "Basic " + base64.b64encode(research_cookie(self.data)).decode("ascii")
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=60)
+        try:
+            conn.request("POST", "/", json.dumps(dict(method=method, params=params, id=1)),
+                         {"Authorization": auth, "Content-Type": "application/json"})
+            raw = conn.getresponse().read(16_000_001)
+            if len(raw) > 16_000_000:
+                raise ValueError("RPC response exceeded size limit")
+            data = json.loads(raw, parse_float=Decimal)
+        finally:
+            conn.close()
+        if data["error"]:
+            raise RpcError(data["error"]["code"], data["error"]["message"])
+        return data["result"]

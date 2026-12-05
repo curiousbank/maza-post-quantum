@@ -145,7 +145,7 @@ public:
         return false;
     }
 
-    virtual bool CheckPQSpend(const std::vector<unsigned char>& signature, const std::vector<unsigned char>& key,
+    virtual bool CheckPQSpend(int profile, const std::vector<unsigned char>& signature, const std::vector<unsigned char>& key,
                               const CScript& scriptCode) const { return false; }
 
     virtual bool CheckLockTime(const CScriptNum& nLockTime) const
@@ -176,7 +176,7 @@ public:
     TransactionSignatureChecker(const CTransaction* txToIn, unsigned int nInIn, const CAmount& amountIn) : txTo(txToIn), nIn(nInIn), amount(amountIn), txdata(nullptr) {}
     TransactionSignatureChecker(const CTransaction* txToIn, unsigned int nInIn, const CAmount& amountIn, const PrecomputedTransactionData& txdataIn) : txTo(txToIn), nIn(nInIn), amount(amountIn), txdata(&txdataIn) {}
     bool CheckSig(const std::vector<unsigned char>& scriptSig, const std::vector<unsigned char>& vchPubKey, const CScript& scriptCode, SigVersion sigversion) const override;
-    bool CheckPQSpend(const std::vector<unsigned char>& signature, const std::vector<unsigned char>& key,
+    bool CheckPQSpend(int profile, const std::vector<unsigned char>& signature, const std::vector<unsigned char>& key,
                       const CScript& scriptCode) const override;
     bool CheckLockTime(const CScriptNum& nLockTime) const override;
     bool CheckSequence(const CScriptNum& nSequence) const override;
