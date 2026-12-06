@@ -1,5 +1,9 @@
 # MAZAQR research test network
 
+**Live explorer** · [maza.cash](https://maza.cash/) · [ZAQ blocks](https://maza.cash/#zaq-blocks) · [ZAP blocks](https://maza.cash/#zap-blocks)
+
+This branch preserves the earlier test network. The explorer shows the current CPU networks.
+
 This branch runs an independent MAZA-derived ledger using disposable test coins. Start it with `-mazaqr` and a dedicated data directory. Its genesis is `1bd6ecee3e82ac0bad0ef2e8919dd0dafd6447e2441403f0e2acbc2f712e2af6`. Wallet addresses begin with `mazaqr1`. The default loopback RPC port is 29443, and the optional Tor v3 P2P port is 29444. Supply has no peg or redemption against MAZA. Blocks are generated on demand and the test proof of work offers no economic finality.
 
 This Pinball Protocols experiment by Whalebone and **#HAPPYTIMEDEPT** adds a dedicated, offline-by-default research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The research node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
