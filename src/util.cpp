@@ -627,7 +627,7 @@ const fs::path &GetDataDir(bool fNetSpecific)
         }
     } else {
         path = GetDefaultDataDir();
-        path += "-mazaqr";
+        path += "-zaqcpu";
     }
     if (fNetSpecific)
         path /= BaseParams().DataDir();
@@ -659,12 +659,12 @@ fs::path GetConfigFile(const std::string& confPath)
 
 void ArgsManager::ReadConfigFile(const std::string& confPath)
 {
-    if (!GetBoolArg("-mazaqr", false))
-        throw std::runtime_error("Select -mazaqr explicitly before loading configuration");
+    if (!GetBoolArg("-zaqcpu", false))
+        throw std::runtime_error("Select -zaqcpu explicitly before loading configuration");
     const fs::path root = GetDataDir(false);
     if (IsArgSet("-conf") || fs::exists(root / BITCOIN_CONF_FILENAME) ||
         fs::exists(root / "blocks") || fs::exists(root / "chainstate") || fs::exists(root / "wallet.dat"))
-        throw std::runtime_error("Use a dedicated mazaqr directory without a maza.conf or wallet");
+        throw std::runtime_error("Use a dedicated zaqcpu directory without a maza.conf or wallet");
 }
 
 #ifndef WIN32

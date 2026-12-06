@@ -1,12 +1,14 @@
-# MAZAQR research test network
+# Quantum Pinball · ZAQ CPU network
 
-This branch runs an independent MAZA-derived ledger using disposable test coins. Start it with `-mazaqr` and a dedicated data directory. Its genesis is `1bd6ecee3e82ac0bad0ef2e8919dd0dafd6447e2441403f0e2acbc2f712e2af6`. Wallet addresses begin with `mazaqr1`. The default loopback RPC port is 29443, and the optional Tor v3 P2P port is 29444. Supply has no peg or redemption against MAZA. Blocks are generated on demand and the test proof of work offers no economic finality.
+This branch runs an independent MAZA-derived ledger using disposable test coins. Start it with `-zaqcpu` and a dedicated data directory. Its genesis is `9d40e53faf9a795af9248059840ddac371aefd159cf6d030761ac07fb4a72045`. Wallet addresses begin with `zaqcpu1`. The default loopback RPC port is 32443, and the optional Tor v3 P2P port is 32444. Supply has no peg or redemption against MAZA. Every block uses MinotaurX CPU proof of work. The target interval is two minutes.
+
+**Maza Sovereign Integrations** brings ZAP and ZAQ together under Quantum Pinball (QP). [Live chain readings](https://maza.cash/) · [Run a node, mine, or open the ↑/↓ farm panel](doc/cpu.md).
 
 This Pinball Protocols experiment by Whalebone and **#HAPPYTIMEDEPT** adds a dedicated, offline-by-default research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The research node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
 
 ## Join the test network
 
-With a local Tor SOCKS listener, run the built daemon with `-mazaqr -pqtor -pqpeer=xd5yl62qoywwyfzsdf2xmuxafbozv4kgev7gzg24wspmusuqzslf3aqd.onion` and a dedicated data directory. Verify the genesis above with `getblockhash 0`. [Setup and wallet commands](doc/pqregtest.md).
+With a local Tor SOCKS listener, run the built daemon with `-zaqcpu -pqtor -pqpeer=y22uo4zhjiijaj22lnf4z2vdeociofkeeippouslh7yimq6nytsbsqqd.onion` and a dedicated data directory. Verify the genesis above with `getblockhash 0`. [Setup and wallet commands](doc/pqregtest.md).
 
 ## Choose a signature profile
 

@@ -42,7 +42,7 @@ def check_vectors(exe, lab):
 def check_private_files(lab):
     data = lab / "file-check"
     data.mkdir()
-    chain = data / "mazaqr"
+    chain = data / "zaqcpu"
     chain.mkdir()
     cookie = chain / ".cookie"
     cookie.write_bytes(b"__cookie__:" + b"0"*64)
@@ -103,10 +103,10 @@ def exercise(args, lab, origin):
     # Old checksums and unrecognized profiles must not produce payable addresses.
     from segwit_addr import encode
     program = destination(addresses[87])[2:]
-    for invalid in (encode("mazaqr", 2, program), address(bytes([65])+h(b"x")), address(bytes([99])+h(b"x"))):
+    for invalid in (encode("zaqcpu", 2, program), address(bytes([65])+h(b"x")), address(bytes([99])+h(b"x"))):
         check(not origin.rpc("validateaddress", invalid)["isvalid"], "invalid receiving address accepted")
     for payer, recipient in ((44, 65), (65, 87), (87, 44)):
-        block = origin.rpc("generatetoaddress", 101, addresses[payer])[0]
+        block = origin.mine_fixture(101, addresses[payer])[0]
         funding = origin.rpc("getblock", block, 2)["tx"][0]
         args_spend = ["spend", "--datadir", origin.data, "--rpcport", origin.port, "--txid", funding["txid"],
                       "--vout", 0, "--to", addresses[recipient], "--fee-payus", 50000]
@@ -129,7 +129,7 @@ def exercise(args, lab, origin):
         check(parsed["txid"] not in origin.rpc("getrawmempool"), "sign-only submitted a transaction")
         txid = wallet(*args_spend, "--key", keys[payer], "--submit")
         check(txid == parsed["txid"], "signed and submitted outputs differ")
-        tip = origin.rpc("generatetoaddress", 1, addresses[payer])[0]
+        tip = origin.mine_fixture(1, addresses[payer])[0]
         check(txid in origin.rpc("getblock", tip)["tx"], "wallet payment missing from block")
         received = origin.rpc("gettxout", txid, 0)
         check(received["scriptPubKey"]["hex"] == destination(addresses[recipient]).hex(), "wrong confirmed script")
