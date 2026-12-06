@@ -2,6 +2,8 @@
 
 This Pinball Protocols experiment by Whalebone and **#HAPPYTIMEDEPT** adds an opt-in, offline research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The reference node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
 
+Follow the [ZAQ CPU experiment](https://github.com/curiousbank/maza-post-quantum/tree/experiment/zaq-cpu) and ZAP at [maza.cash](https://maza.cash/).
+
 ## Choose a signature profile
 
 Choose when creating a key. Its address commits to the required profile. Each new payment can go to an address at any of the three levels. Choosing a new level creates a new key and address. The passphrase encrypting the key file is a separate setting.
