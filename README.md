@@ -6,7 +6,7 @@ This branch runs an independent MAZA-derived ledger using disposable test coins.
 
 **Maza Sovereign Integrations** brings ZAP and ZAQ together under Quantum Pinball (QP). [Live chain readings](https://maza.cash/) · [Run a node, mine, or open the ↑/↓ farm panel](doc/cpu.md).
 
-This Pinball Protocols experiment adds a dedicated, offline-by-default research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The research node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
+This fork adds a dedicated, offline-by-default research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The research node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
 
 ## Join the test network
 
