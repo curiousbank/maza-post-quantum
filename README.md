@@ -4,7 +4,7 @@
 
 <a href="https://maza.cash/"><img src="doc/images/quantum-pinball.webp" width="128" height="128" alt="Quantum Pinball"></a>
 
-This Pinball Protocols experiment adds an opt-in, offline research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The reference node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
+This fork adds an opt-in, offline research chain to [MAZA Core 0.16.4](https://github.com/MazaCoin/maza/tree/03e8f72746757b603d9855d3130cbffcd5100430). A terminal wallet creates encrypted keys, receives test coins, and signs payments. The reference node validates those payments using ML-DSA. Public MAZA and existing balances continue to use their original rules.
 
 Follow the [ZAQ CPU experiment](https://github.com/curiousbank/maza-post-quantum/tree/experiment/zaq-cpu) and ZAP at [maza.cash](https://maza.cash/).
 
