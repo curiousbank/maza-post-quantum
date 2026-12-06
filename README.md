@@ -1,5 +1,7 @@
 # Quantum Pinball · ZAQ CPU network
 
+**Live explorer** · [maza.cash](https://maza.cash/) · [ZAQ blocks](https://maza.cash/#zaq-blocks) · [ZAP blocks](https://maza.cash/#zap-blocks)
+
 This branch runs an independent MAZA-derived ledger using disposable test coins. Start it with `-zaqcpu` and a dedicated data directory. Its genesis is `9d40e53faf9a795af9248059840ddac371aefd159cf6d030761ac07fb4a72045`. Wallet addresses begin with `zaqcpu1`. The default loopback RPC port is 32443, and the optional Tor v3 P2P port is 32444. Supply has no peg or redemption against MAZA. Every block uses MinotaurX CPU proof of work. The target interval is two minutes.
 
 **Maza Sovereign Integrations** brings ZAP and ZAQ together under Quantum Pinball (QP). [Live chain readings](https://maza.cash/) · [Run a node, mine, or open the ↑/↓ farm panel](doc/cpu.md).
